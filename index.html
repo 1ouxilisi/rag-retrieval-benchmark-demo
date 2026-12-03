@@ -149,6 +149,17 @@ async function ask() {
 
 sendBtn.onclick = ask;
 input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+
+// 深链接：/?q=问题&strategy=hybrid 可直接复现某次检索，便于评审与截图
+(function () {
+  const p = new URLSearchParams(location.search);
+  const q = (p.get('q') || '').trim();
+  if (!q) return;
+  const s = p.get('strategy');
+  if (s && Array.prototype.some.call(strategy.options, o => o.value === s)) strategy.value = s;
+  input.value = q;
+  ask();
+})();
 </script>
 </body>
 </html>

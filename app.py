@@ -7,6 +7,7 @@
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
 
 import chunking
 from retrievers import RetrievalBenchmark, TOP_K
@@ -28,7 +29,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        # 去掉查询串再路由，保证 /?q=...&strategy=... 这类深链接能打开演示页
+        path = urlparse(self.path).path
+        if path in ("/", "/index.html"):
             with open(os.path.join(BASE, "index.html"), encoding="utf-8") as f:
                 self._send(200, f.read(), "text/html; charset=utf-8")
         else:

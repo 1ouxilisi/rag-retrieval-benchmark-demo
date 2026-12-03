@@ -36,6 +36,25 @@
 
 日志里保留了完整命令、时间戳与三行汇总输出；改题集或换分词器后重跑，日志会覆盖成新的对照组。
 
+### 演示界面（实际渲染）
+
+`shots/` 下是 2026-12-03 在本机 `python app.py` 起的服务上用 headless Chrome 直接截的页面，非手绘稿：
+
+| 文件 | 内容 |
+| --- | --- |
+| [`shots/01-ui.png`](shots/01-ui.png) | 首屏：策略切换（vector / BM25 / hybrid）、示例问题、空状态 |
+| [`shots/02-ui-result.png`](shots/02-ui-result.png) | 一次 hybrid 检索的真实结果：命中文档名、得分、原文片段 |
+
+![首屏](shots/01-ui.png)
+
+![hybrid 检索结果](shots/02-ui-result.png)
+
+页面支持深链接复现某次检索，评审可直接定位到同一组结果：
+
+```
+http://127.0.0.1:8000/?q=安装家充桩的条件与审批以什么为准？&strategy=hybrid
+```
+
 ## 功能特性
 
 - **三条检索路径独立可换**：统一 `retrieve(query, strategy, top_k)` 入口，便于在线下对比或按场景选型。
