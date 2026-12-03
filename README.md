@@ -23,6 +23,19 @@
 > 对照案例：题 12「安装家充桩的条件与审批以什么为准？」中，向量检索把期望来源排到 #3，BM25 与混合策略均排到 #1——精确术语（家充桩、审批、物业）在关键词路径上更稳定，混合检索通过 RRF 融合了两路优势。
 > 以上结果仅针对本样例题集；更换模型、文档或题集后指标会变化，以本机 `python eval_retrieval.py` 复跑结果为准。
 
+### 复跑记录（可核对）
+
+[`results/eval_run_2026-12-03.md`](results/eval_run_2026-12-03.md) 是 2026-12-03 在本机重新执行 `python eval_retrieval.py` 的完整输出，连同环境一并落盘，便于对照：
+
+| 项 | 值 |
+| --- | --- |
+| 环境 | Windows / Python 3.13.18 / numpy 2.5.4 / Ollama 0.40.19 |
+| 嵌入模型 | `bge-m3:latest`（790764642607，1.2 GB） |
+| 复跑结果 | vector 100% / 0.944；bm25 100% / 1.000；hybrid 100% / 1.000 |
+| 与上表差异 | 无 |
+
+日志里保留了完整命令、时间戳与三行汇总输出；改题集或换分词器后重跑，日志会覆盖成新的对照组。
+
 ## 功能特性
 
 - **三条检索路径独立可换**：统一 `retrieve(query, strategy, top_k)` 入口，便于在线下对比或按场景选型。
@@ -49,6 +62,7 @@ rag-retrieval-benchmark-demo/
 ├── index.html           # 检索演示界面（策略切换 + 命中列表）
 ├── questions.txt        # 演示检索问题
 ├── docs/                # 样例知识库（4 份虚构演示文档）
+├── results/             # 复跑日志（环境 + 控制台输出）
 ├── requirements.txt
 ├── Dockerfile
 └── .dockerignore
