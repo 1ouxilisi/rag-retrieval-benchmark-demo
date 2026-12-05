@@ -16,6 +16,10 @@ from bm25 import BM25Index
 EMBED_MODEL = "bge-m3:latest"
 TOP_K = 3
 RRF_K = 60
+# RRF 两路权重：默认等权。参数扫描（见 README「融合权重扫描」）显示
+# 在本语料上调高向量权重只会退回单路向量的结果，故默认保持等权。
+RRF_W_VECTOR = float(os.environ.get("RRF_W_VECTOR", "1.0"))
+RRF_W_BM25 = float(os.environ.get("RRF_W_BM25", "1.0"))
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CACHE_NPZ = os.path.join(BASE, "embeddings.npz")
@@ -73,9 +77,9 @@ class VectorIndex:
 def _rrf_merge(vector_hits: list, bm25_hits: list, top_k: int):
     scores: dict[int, float] = {}
     for rank, h in enumerate(vector_hits, start=1):
-        scores[h["index"]] = scores.get(h["index"], 0.0) + 1.0 / (RRF_K + rank)
+        scores[h["index"]] = scores.get(h["index"], 0.0) + RRF_W_VECTOR / (RRF_K + rank)
     for rank, h in enumerate(bm25_hits, start=1):
-        scores[h["index"]] = scores.get(h["index"], 0.0) + 1.0 / (RRF_K + rank)
+        scores[h["index"]] = scores.get(h["index"], 0.0) + RRF_W_BM25 / (RRF_K + rank)
     order = sorted(scores, key=lambda i: scores[i], reverse=True)[:top_k]
     merged = []
     by_index = {h["index"]: h for h in vector_hits + bm25_hits}
