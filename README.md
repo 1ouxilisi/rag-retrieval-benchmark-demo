@@ -67,6 +67,22 @@
 - 语料变大、文档之间更相似、嵌入模型变弱，或查询以专有名词与编号为主时，BM25 的边际价值会上升，必须重跑这套评测再下判断。
 - 所有指标均为本机测量，随模型版本与机器负载波动，以 `python eval_retrieval.py` 复跑结果为准。
 
+### 统计不确定性（30 题，bootstrap 95% CI）
+
+30 题的点估计容易读得过满，所以补了一层**不重跑检索**的统计复核：对逐题排名做 2000 次 percentile bootstrap，报告 95% CI 和配对差值。完整报告在 [`results/STATISTICAL_CI.md`](results/STATISTICAL_CI.md)，脚本 `python bootstrap_ci.py` 只依赖标准库。
+
+| 对比 | 指标 | 差值均值 | 95% CI | 双侧 p |
+| --- | --- | ---: | --- | ---: |
+| hybrid - vector | MRR@3 | -0.024 | [-0.117, +0.067] | 0.676 |
+| hybrid - bm25 | MRR@3 | +0.138 | [+0.056, +0.233] | 0.001 |
+| hybrid - bm25 | Recall@3 | +0.099 | [+0.000, +0.201] | 0.099 |
+
+读法：
+
+- **hybrid 不比 vector 的 Top-1 更好**：MRR 差值 CI 跨 0，p=0.676，不能对外说“混合更优”。
+- **hybrid 对 BM25 的 MRR 提升是稳的**：CI 不跨 0，p=0.001；但 Recall 的 p=0.099，只能算方向，不能算显著。
+- **100% 的 CI 会退化成 [100%, 100%]**：30 题全中时重采样没有失败样本，这恰恰说明样本饱和，不能再往上区分策略。
+
 ### 复跑记录（可核对）
 
 [`results/eval_run_2026-12-05_v2.md`](results/eval_run_2026-12-05_v2.md) 记录了 v2 评测集在本机的完整输出与环境；v1 版本的 12 题记录保留在 [`results/eval_run_2026-12-03.md`](results/eval_run_2026-12-03.md)，用于对照"为什么必须改评测集"。
@@ -119,6 +135,7 @@ rag-retrieval-benchmark-demo/
 ├── bm25.py              # 分词与纯 Python BM25 索引
 ├── retrievers.py        # vector / bm25 / hybrid(RRF) 三策略统一入口
 ├── eval_retrieval.py    # 检索对照评测：Recall@K、MRR@K，输出报告
+├── bootstrap_ci.py      # 对逐题排名做 bootstrap 95% CI / 配对差值（纯标准库）
 ├── eval_set.json        # 评测集（问题、期望来源）
 ├── app.py               # 本地检索演示服务（/ 页面，POST /api/retrieve）
 ├── index.html           # 检索演示界面（策略切换 + 命中列表）
@@ -154,6 +171,9 @@ python app.py
 
 # 跑三策略对照评测，输出 retrieval_report.md
 python eval_retrieval.py
+
+# 对逐题排名做 bootstrap 95% CI（不重跑检索，纯标准库）
+python bootstrap_ci.py
 ```
 
 ### 连接远程或非默认 Ollama 地址
